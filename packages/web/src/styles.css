@@ -25,7 +25,7 @@
   font-family: 'Inter';
   font-style: normal;
   font-weight: 500;
-  src: url('assets/fonts/inter-v20-latin-500.ttf') format('truetype');
+  src: url('assets/fonts/inter-v20-latin-500.woff2') format('woff2');
 }
 /* inter-600 - latin */
 @font-face {
@@ -33,7 +33,7 @@
   font-family: 'Inter';
   font-style: normal;
   font-weight: 600;
-  src: url('assets/fonts/inter-v20-latin-600.ttf') format('truetype');
+  src: url('assets/fonts/inter-v20-latin-600.woff2') format('woff2');
 }
 /* inter-700 - latin */
 @font-face {
