@@ -11,11 +11,7 @@ const LazyPlatformLayout = lazyWithRetry(
   'platform-layout',
 );
 
-export function PlatformLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function PlatformLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<LoadingScreen mode="fullscreen" />}>
       <LazyPlatformLayout>{children}</LazyPlatformLayout>

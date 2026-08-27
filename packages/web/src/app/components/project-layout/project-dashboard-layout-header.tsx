@@ -15,9 +15,8 @@ import { projectCollectionUtils } from '@/features/projects';
 import { useAuthorization } from '@/hooks/authorization-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 
-import { ProjectDashboardPageHeader } from './project-dashboard-page-header';
-
 import { ProjectDashboardLayoutHeaderTab } from './project-dashboard-layout';
+import { ProjectDashboardPageHeader } from './project-dashboard-page-header';
 
 type AnimatedIconHandle = {
   startAnimation: () => void;

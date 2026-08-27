@@ -11,11 +11,7 @@ const LazyBuilderLayout = lazyWithRetry(
   'builder-layout',
 );
 
-export function BuilderLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function BuilderLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<LoadingScreen mode="fullscreen" />}>
       <LazyBuilderLayout>{children}</LazyBuilderLayout>

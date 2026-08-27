@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
-import { useTelemetry } from '@/components/providers/telemetry-provider';
 import { LoadingScreen } from '@/components/custom/loading-screen';
+import { useTelemetry } from '@/components/providers/telemetry-provider';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 
 import { authenticationSession } from '../../lib/authentication-session';

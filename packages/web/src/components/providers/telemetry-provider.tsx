@@ -23,7 +23,8 @@ interface TelemetryProviderProps {
 let posthogPromise: Promise<PostHog> | null = null;
 
 function loadPosthog(): Promise<PostHog> {
-  posthogPromise = posthogPromise ?? import('posthog-js').then((m) => m.default);
+  posthogPromise =
+    posthogPromise ?? import('posthog-js').then((m) => m.default);
   return posthogPromise;
 }
 

@@ -23,8 +23,7 @@ const ApTableStateProvider = lazyWithRetry(
   'ap-table-state-provider',
 );
 const AutomationsPage = lazyWithRetry(
-  () =>
-    import('./automations').then((m) => ({ default: m.AutomationsPage })),
+  () => import('./automations').then((m) => ({ default: m.AutomationsPage })),
   'automations',
 );
 const AgentEditorPage = lazyWithRetry(
