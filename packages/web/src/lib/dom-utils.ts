@@ -1,4 +1,4 @@
-import JSZip from 'jszip';
+import type JSZip from 'jszip';
 
 export const isStepFileUrl = (json: unknown): json is string => {
   if (!json || typeof json !== 'string') {

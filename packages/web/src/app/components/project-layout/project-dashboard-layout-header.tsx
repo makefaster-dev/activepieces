@@ -17,7 +17,7 @@ import { authenticationSession } from '@/lib/authentication-session';
 
 import { ProjectDashboardPageHeader } from './project-dashboard-page-header';
 
-import { ProjectDashboardLayoutHeaderTab } from '.';
+import { ProjectDashboardLayoutHeaderTab } from './project-dashboard-layout';
 
 type AnimatedIconHandle = {
   startAnimation: () => void;

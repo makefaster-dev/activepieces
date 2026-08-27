@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import { flowHooks } from '@/features/flows';
+import { flowHooks } from '@/features/flows/hooks/flow-hooks';
 
 export const AfterImportFlowRedirect = () => {
   const { flowId } = useParams();

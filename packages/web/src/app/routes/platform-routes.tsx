@@ -3,9 +3,18 @@ import { Navigate } from 'react-router-dom';
 
 import { PageTitle } from '@/app/components/page-title';
 import { RouteLoadingBar } from '@/components/custom/route-loading-bar';
-import { Error, Success } from '@/features/billing';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 
 import { PlatformLayout } from '../components/platform-layout';
+
+const Error = lazyWithRetry(
+  () => import('@/features/billing').then((m) => ({ default: m.Error })),
+  'billing-error',
+);
+const Success = lazyWithRetry(
+  () => import('@/features/billing').then((m) => ({ default: m.Success })),
+  'billing-success',
+);
 
 const SettingsBilling = React.lazy(() => import('./platform/billing'));
 const SettingsUsage = React.lazy(() => import('./platform/usage'));
@@ -256,7 +265,9 @@ export const platformRoutes = [
     element: (
       <PlatformLayout>
         <PageTitle title="Billing">
-          <Success />
+          <SuspenseWrapper>
+            <Success />
+          </SuspenseWrapper>
         </PageTitle>
       </PlatformLayout>
     ),
@@ -266,7 +277,9 @@ export const platformRoutes = [
     element: (
       <PlatformLayout>
         <PageTitle title="Billing">
-          <Error />
+          <SuspenseWrapper>
+            <Error />
+          </SuspenseWrapper>
         </PageTitle>
       </PlatformLayout>
     ),

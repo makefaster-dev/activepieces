@@ -5,7 +5,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { PageTitle } from '@/app/components/page-title';
 import { RouteLoadingBar } from '@/components/custom/route-loading-bar';
 import { useEmbedding } from '@/components/providers/embed-provider';
-import { ApTableStateProvider } from '@/features/tables';
+import { ApTableStateProvider } from '@/features/tables/components/ap-table-state-provider';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { routesThatRequireProjectId } from '@/lib/route-utils';
 
@@ -16,7 +16,11 @@ import { AgentsFlagGuard } from '../guards/agents-flag-guard';
 import { RoutePermissionGuard } from '../guards/permission-guard';
 import { ProjectRouterWrapper } from '../guards/project-route-wrapper';
 
-import { AutomationsPage } from './automations';
+const AutomationsPage = lazyWithRetry(
+  () =>
+    import('./automations').then((m) => ({ default: m.AutomationsPage })),
+  'automations',
+);
 const AgentEditorPage = lazyWithRetry(
   () => import('./agents/id').then((m) => ({ default: m.AgentEditorPage })),
   'agent-editor',

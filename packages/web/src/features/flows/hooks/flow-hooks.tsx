@@ -42,7 +42,8 @@ import { downloadFile } from '@/lib/dom-utils';
 import { NEW_FLOW_QUERY_PARAM } from '@/lib/route-utils';
 
 import { flowsApi } from '../api/flows-api';
-import { flowsUtils } from '../utils/flows-utils';
+const loadFlowsUtils = () =>
+  import('../utils/flows-utils').then((m) => m.flowsUtils);
 
 const createFlowsQueryKey = (projectId: string) => ['flows', projectId];
 export const flowHooks = {
@@ -167,6 +168,7 @@ export const flowHooks = {
         if (flows.length === 0) {
           return flows;
         }
+        const flowsUtils = await loadFlowsUtils();
         if (flows.length === 1) {
           await flowsUtils.downloadFlow(flows[0].id);
           return flows;
