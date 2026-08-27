@@ -42,6 +42,9 @@ import { downloadFile } from '@/lib/dom-utils';
 import { NEW_FLOW_QUERY_PARAM } from '@/lib/route-utils';
 
 import { flowsApi } from '../api/flows-api';
+
+import { createFlowQueryKeys } from './flow-query-keys';
+
 const loadFlowsUtils = () =>
   import('../utils/flows-utils').then((m) => m.flowsUtils);
 
@@ -549,13 +552,7 @@ export const flowHooks = {
       onError,
     });
   },
-  createFlowQueryKeys: ({
-    flowId,
-    versionId,
-  }: {
-    flowId: string;
-    versionId: string | undefined;
-  }) => ['flow', flowId, versionId],
+  createFlowQueryKeys,
 };
 
 type UseChangeFlowStatusParams = {

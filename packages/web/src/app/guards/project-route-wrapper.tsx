@@ -1,15 +1,22 @@
 import { isNil } from '@activepieces/core-utils';
-import { t } from 'i18next';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { toast } from 'sonner';
 
-import { projectCollectionUtils } from '@/features/projects/stores/project-collection';
+import { LoadingScreen } from '@/components/custom/loading-screen';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 
 import { authenticationSession } from '../../lib/authentication-session';
 import { AllowOnlyLoggedInUserOnlyGuard } from '../components/allow-logged-in-user-only-guard';
 import { NoProjectsState } from '../components/no-projects-state';
 import { ProjectDashboardLayout } from '../components/project-layout';
+
+const ProjectTokenChecker = lazyWithRetry(
+  () =>
+    import('./project-token-checker').then((m) => ({
+      default: m.ProjectTokenChecker,
+    })),
+  'project-token-checker',
+);
 
 export const TokenCheckerWrapper: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -21,22 +28,14 @@ export const TokenCheckerWrapper: React.FC<{ children: React.ReactNode }> = ({
   if (isNil(projectIdFromParams)) {
     return <Navigate to="/sign-in" replace />;
   }
-  const hasAccessToProject =
-    projectCollectionUtils.useHasAccessToProject(projectIdFromParams);
 
-  if (!hasAccessToProject) {
-    toast.error(t('Invalid Access'), {
-      description: t(
-        'You tried to access a project that you do not have access to.',
-      ),
-      duration: 10000,
-    });
-    return <Navigate to="/" replace />;
-  }
-
-  authenticationSession.switchToProject(projectIdFromParams);
-
-  return <>{children}</>;
+  return (
+    <Suspense fallback={<LoadingScreen mode="fullscreen" />}>
+      <ProjectTokenChecker projectId={projectIdFromParams}>
+        {children}
+      </ProjectTokenChecker>
+    </Suspense>
+  );
 };
 
 type RedirectToCurrentProjectRouteProps = {

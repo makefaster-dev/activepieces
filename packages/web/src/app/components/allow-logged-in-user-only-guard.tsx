@@ -1,12 +1,19 @@
+import { Suspense } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
-import { SocketProvider } from '@/components/providers/socket-provider';
 import { useTelemetry } from '@/components/providers/telemetry-provider';
-import { projectCollectionUtils } from '@/features/projects/stores/project-collection';
-import { flagsHooks } from '@/hooks/flags-hooks';
-import { platformHooks } from '@/hooks/platform-hooks';
+import { LoadingScreen } from '@/components/custom/loading-screen';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 
 import { authenticationSession } from '../../lib/authentication-session';
+
+const LoggedInSessionBoundary = lazyWithRetry(
+  () =>
+    import('./logged-in-session-boundary').then((m) => ({
+      default: m.LoggedInSessionBoundary,
+    })),
+  'logged-in-session-boundary',
+);
 
 type AllowOnlyLoggedInUserOnlyGuardProps = {
   children: React.ReactNode;
@@ -26,8 +33,9 @@ export const AllowOnlyLoggedInUserOnlyGuard = ({
   if (authenticationSession.isOnboarding()) {
     return <Navigate to="/create-platform" replace />;
   }
-  platformHooks.useCurrentPlatform();
-  flagsHooks.useFlags();
-  projectCollectionUtils.useCurrentProject();
-  return <SocketProvider>{children}</SocketProvider>;
+  return (
+    <Suspense fallback={<LoadingScreen mode="fullscreen" />}>
+      <LoggedInSessionBoundary>{children}</LoggedInSessionBoundary>
+    </Suspense>
+  );
 };
