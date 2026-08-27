@@ -5,7 +5,7 @@ import {
   pickTelemetryPii,
   TelemetryEvent,
 } from '@activepieces/shared';
-import posthog from 'posthog-js';
+import type { PostHog } from 'posthog-js';
 import React, { useEffect, useRef } from 'react';
 import { useDeepCompareEffect } from 'react-use';
 
@@ -18,6 +18,13 @@ import { errorReporting } from '@/lib/error-reporting';
 
 interface TelemetryProviderProps {
   children: React.ReactNode;
+}
+
+let posthogPromise: Promise<PostHog> | null = null;
+
+function loadPosthog(): Promise<PostHog> {
+  posthogPromise = posthogPromise ?? import('posthog-js').then((m) => m.default);
+  return posthogPromise;
 }
 
 const TelemetryProvider = ({ children }: TelemetryProviderProps) => {
@@ -52,55 +59,59 @@ const TelemetryProvider = ({ children }: TelemetryProviderProps) => {
 
     const isCloud = edition === ApEdition.CLOUD;
 
-    posthog.init('phc_7F92HoXJPeGnTKmYv0eOw62FurPMRW9Aqr0TPrDzvHh', {
-      // Same-origin reverse proxy (/ingest) so ad blockers don't drop ingestion.
-      api_host: '/ingest',
-      ui_host: 'https://us.posthog.com',
-      // Adopt the identity cookie the marketing site sets on `.activepieces.com`.
-      cross_subdomain_cookie: true,
-      // Limit autocapture to the auth funnel; the rest of the app doesn't need it.
-      autocapture: isCloud
-        ? {
-            url_allowlist: [
-              /\/sign-up/,
-              /\/sign-in/,
-              /\/verify-email/,
-              /\/forget-password/,
-              /\/reset-password/,
-              /\/invitation/,
-              /\/authenticate/,
-            ],
-          }
-        : false,
-      capture_pageview: 'history_change',
-      capture_pageleave: true,
-      capture_dead_clicks: isCloud,
-      rageclick: isCloud,
-      enable_heatmaps: isCloud,
-      person_profiles: 'identified_only',
-      persistence: 'localStorage+cookie',
-      disable_session_recording: true,
-      enable_recording_console_log: false,
-      session_recording: {
-        maskAllInputs: true,
-      },
+    void loadPosthog().then((posthog) => {
+      posthog.init('phc_7F92HoXJPeGnTKmYv0eOw62FurPMRW9Aqr0TPrDzvHh', {
+        // Same-origin reverse proxy (/ingest) so ad blockers don't drop ingestion.
+        api_host: '/ingest',
+        ui_host: 'https://us.posthog.com',
+        // Adopt the identity cookie the marketing site sets on `.activepieces.com`.
+        cross_subdomain_cookie: true,
+        // Limit autocapture to the auth funnel; the rest of the app doesn't need it.
+        autocapture: isCloud
+          ? {
+              url_allowlist: [
+                /\/sign-up/,
+                /\/sign-in/,
+                /\/verify-email/,
+                /\/forget-password/,
+                /\/reset-password/,
+                /\/invitation/,
+                /\/authenticate/,
+              ],
+            }
+          : false,
+        capture_pageview: 'history_change',
+        capture_pageleave: true,
+        capture_dead_clicks: isCloud,
+        rageclick: isCloud,
+        enable_heatmaps: isCloud,
+        person_profiles: 'identified_only',
+        persistence: 'localStorage+cookie',
+        disable_session_recording: true,
+        enable_recording_console_log: false,
+        session_recording: {
+          maskAllInputs: true,
+        },
+      });
+
+      // Tag events so the shared project separates product from marketing traffic.
+      posthog.register({ source_site: 'product' });
+
+      acquisitionUtils.stashAcquisitionParams();
+
+      if (isCloud && isInRecordingSample(posthog.get_distinct_id())) {
+        posthog.startSessionRecording();
+      }
     });
-
-    // Tag events so the shared project separates product from marketing traffic.
-    posthog.register({ source_site: 'product' });
-
-    acquisitionUtils.stashAcquisitionParams();
-
-    if (isCloud && isInRecordingSample(posthog.get_distinct_id())) {
-      posthog.startSessionRecording();
-    }
   }, [telemetryEnabled, embedState.isEmbedded, edition]);
 
   useEffect(() => {
     if (!posthogInitialized.current) {
       return;
     }
-    posthog.register({ activepiecesEdition: edition ?? ApEdition.COMMUNITY });
+    void loadPosthog().then((posthog) => {
+      posthog.register({ activepiecesEdition: edition ?? ApEdition.COMMUNITY });
+    });
   }, [telemetryEnabled, edition, embedState.isEmbedded]);
 
   useEffect(() => {
@@ -127,34 +138,43 @@ const TelemetryProvider = ({ children }: TelemetryProviderProps) => {
     const currentVersion = flagCurrentVersion || '0.0.0';
     const environment = flagEnvironment || '0.0.0';
 
-    posthog.identify(
-      currentUser.id,
-      {
-        ...pickTelemetryPii({
-          edition: edition ?? ApEdition.COMMUNITY,
-          email: currentUser.email,
-          firstName: currentUser.firstName,
-          lastName: currentUser.lastName,
-        }),
-        activepiecesVersion: currentVersion,
-        activepiecesEnvironment: environment,
-      },
-      acquisitionUtils.getAcquisitionParams(),
-    );
+    void loadPosthog().then((posthog) => {
+      posthog.identify(
+        currentUser.id,
+        {
+          ...pickTelemetryPii({
+            edition: edition ?? ApEdition.COMMUNITY,
+            email: currentUser.email,
+            firstName: currentUser.firstName,
+            lastName: currentUser.lastName,
+          }),
+          activepiecesVersion: currentVersion,
+          activepiecesEnvironment: environment,
+        },
+        acquisitionUtils.getAcquisitionParams(),
+      );
 
-    if (currentUser.platformId) {
-      posthog.group('platform', currentUser.platformId);
-    }
+      if (currentUser.platformId) {
+        posthog.group('platform', currentUser.platformId);
+      }
+    });
   };
 
   const reset = () => {
-    posthog.reset();
     identifiedKey.current = null;
+    if (!posthogInitialized.current) {
+      return;
+    }
+    void loadPosthog().then((posthog) => {
+      posthog.reset();
+    });
   };
 
   const capture = (event: TelemetryEvent) => {
-    if (telemetryEnabled) {
-      posthog.capture(event.name, event.payload);
+    if (telemetryEnabled && posthogInitialized.current) {
+      void loadPosthog().then((posthog) => {
+        posthog.capture(event.name, event.payload);
+      });
     }
   };
 
