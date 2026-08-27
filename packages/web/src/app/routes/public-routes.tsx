@@ -8,13 +8,42 @@ import { ProjectDashboardLayout } from '../components/project-layout';
 import { TemplateDetailsWrapper } from '../guards/template-details-wrapper';
 
 import NotFoundPage from './404-page';
-import AuthenticatePage from './authenticate';
-import { EmbedPage } from './embed';
-import { EmbeddedConnectionDialog } from './embed/embedded-connection-dialog';
-import { EmbeddedMcpAuthorizeDialog } from './embed/embedded-mcp-authorize-dialog';
-import { EmbeddedMcpSettingsDialog } from './embed/embedded-mcp-settings-dialog';
-import { McpAuthorizePage } from './mcp-authorize';
 import { RedirectPage } from './redirect';
+
+const AuthenticatePage = lazyWithRetry(
+  () => import('./authenticate'),
+  'authenticate',
+);
+const EmbedPage = lazyWithRetry(
+  () => import('./embed').then((m) => ({ default: m.EmbedPage })),
+  'embed',
+);
+const EmbeddedConnectionDialog = lazyWithRetry(
+  () =>
+    import('./embed/embedded-connection-dialog').then((m) => ({
+      default: m.EmbeddedConnectionDialog,
+    })),
+  'embedded-connection-dialog',
+);
+const EmbeddedMcpAuthorizeDialog = lazyWithRetry(
+  () =>
+    import('./embed/embedded-mcp-authorize-dialog').then((m) => ({
+      default: m.EmbeddedMcpAuthorizeDialog,
+    })),
+  'embedded-mcp-authorize-dialog',
+);
+const EmbeddedMcpSettingsDialog = lazyWithRetry(
+  () =>
+    import('./embed/embedded-mcp-settings-dialog').then((m) => ({
+      default: m.EmbeddedMcpSettingsDialog,
+    })),
+  'embedded-mcp-settings-dialog',
+);
+const McpAuthorizePage = lazyWithRetry(
+  () =>
+    import('./mcp-authorize').then((m) => ({ default: m.McpAuthorizePage })),
+  'mcp-authorize',
+);
 
 const ChatPage = lazyWithRetry(
   () => import('./chat').then((m) => ({ default: m.ChatPage })),
@@ -36,23 +65,43 @@ function SuspenseWrapper({ children }: { children: React.ReactNode }) {
 export const publicRoutes = [
   {
     path: '/embed',
-    element: <EmbedPage></EmbedPage>,
+    element: (
+      <SuspenseWrapper>
+        <EmbedPage />
+      </SuspenseWrapper>
+    ),
   },
   {
     path: '/embed/connections',
-    element: <EmbeddedConnectionDialog></EmbeddedConnectionDialog>,
+    element: (
+      <SuspenseWrapper>
+        <EmbeddedConnectionDialog />
+      </SuspenseWrapper>
+    ),
   },
   {
     path: '/embed/mcp',
-    element: <EmbeddedMcpSettingsDialog></EmbeddedMcpSettingsDialog>,
+    element: (
+      <SuspenseWrapper>
+        <EmbeddedMcpSettingsDialog />
+      </SuspenseWrapper>
+    ),
   },
   {
     path: '/embed/mcp-authorize',
-    element: <EmbeddedMcpAuthorizeDialog></EmbeddedMcpAuthorizeDialog>,
+    element: (
+      <SuspenseWrapper>
+        <EmbeddedMcpAuthorizeDialog />
+      </SuspenseWrapper>
+    ),
   },
   {
     path: '/authenticate',
-    element: <AuthenticatePage />,
+    element: (
+      <SuspenseWrapper>
+        <AuthenticatePage />
+      </SuspenseWrapper>
+    ),
   },
   {
     path: '/templates',
@@ -94,7 +143,9 @@ export const publicRoutes = [
     path: '/mcp-authorize',
     element: (
       <PageTitle title="Authorize">
-        <McpAuthorizePage />
+        <SuspenseWrapper>
+          <McpAuthorizePage />
+        </SuspenseWrapper>
       </PageTitle>
     ),
   },

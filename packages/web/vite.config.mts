@@ -7,6 +7,8 @@ import { defineConfig } from 'vite';
 import checker from 'vite-plugin-checker';
 import tailwindcss from '@tailwindcss/vite';
 import customHtmlPlugin from './vite-plugins/html-plugin';
+import precompressPlugin from './vite-plugins/precompress-plugin';
+import slimLocalesPlugin from './vite-plugins/slim-locales-plugin';
 
 export default defineConfig(({ command, mode }) => {
   const isDev = command === 'serve' || mode === 'development';
@@ -139,6 +141,8 @@ export default defineConfig(({ command, mode }) => {
         title: AP_TITLE,
         icon: AP_FAVICON,
       }),
+      slimLocalesPlugin(),
+      precompressPlugin(),
       ...(isDev
         ? [
             checker({

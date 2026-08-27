@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 
-import { useAgentsEnabled } from '@/features/agents';
+import { useAgentsEnabled } from '@/features/agents/hooks/agents-hooks';
 
 type AgentsFlagGuardProps = {
   children: React.ReactNode;

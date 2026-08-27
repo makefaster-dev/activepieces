@@ -14,7 +14,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { samlSsoApi } from '@/features/platform-admin';
+import { samlSsoApi } from '@/features/platform-admin/api/saml-sso-api';
 import { formatUtils } from '@/lib/format-utils';
 
 const FormValues = z.object({

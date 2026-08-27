@@ -1,6 +1,6 @@
 import { PageTitle } from '@/app/components/page-title';
 import { VerifyEmail } from '@/features/authentication';
-import { AcceptInvitation } from '@/features/members';
+import { AcceptInvitation } from '@/features/members/components/accept-invitation';
 
 import { ChangePasswordPage } from './change-password';
 import { CreatePlatformPage } from './create-platform';

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import { flowHooks } from '@/features/flows';
+import { createFlowQueryKeys } from '@/features/flows/hooks/flow-query-keys';
 
 export const AfterImportFlowRedirect = () => {
   const { flowId } = useParams();
@@ -11,7 +11,7 @@ export const AfterImportFlowRedirect = () => {
   useEffect(() => {
     if (flowId) {
       queryClient.removeQueries({
-        queryKey: flowHooks.createFlowQueryKeys({
+        queryKey: createFlowQueryKeys({
           flowId,
           versionId: undefined,
         }),

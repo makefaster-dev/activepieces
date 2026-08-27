@@ -9,7 +9,7 @@ import {
 
 import { api } from '@/lib/api';
 
-import { FieldsMapping } from '../utils/utils';
+import type { FieldsMapping } from '../utils/utils';
 
 export const recordsApi = {
   list(request: ListRecordsRequest): Promise<SeekPage<PopulatedRecord>> {

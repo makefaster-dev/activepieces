@@ -8,7 +8,7 @@ import TelemetryProvider from '@/components/providers/telemetry-provider';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { RefreshAnalyticsProvider } from '@/features/platform-admin';
+import { RefreshAnalyticsProvider } from '@/features/platform-admin/stores/refresh-analytics-context';
 
 import { EmbeddingFontLoader } from './components/embedding-font-loader';
 import { GlobalErrorBoundary } from './components/global-error-boundary';
